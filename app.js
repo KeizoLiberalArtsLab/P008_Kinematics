@@ -4,13 +4,14 @@ const $=id=>document.getElementById(id),track=$('motionTrack'),ball=$('ball');
 let samples=[],data=[],phase='ready',target=INITIAL_HEIGHT,current=0,started=0,nextSample=DT,lastDraw=0,drag=null,playing=false,playbackStart=0,playbackOffset=0,examplePlaying=false;
 const format=(x,sign=false)=>x===null||!Number.isFinite(x)?'—':(sign&&x>=.005?'+':'')+(Math.abs(x)<.005?0:x).toFixed(2);
 function placeBall(height){const size=track.clientHeight,top=26+(1-(clampHeight(height)-.5)/1)*(size-52);ball.style.top=top+'px';
- const trail=$('motionTrail'),past=current>0?atTime(samples,Math.max(0,current-.25)):null;
- const oldTop=past?26+(1-(clampHeight(past.p)-.5)/1)*(size-52):top,delta=oldTop-top;
- trail.hidden=!past||Math.abs(delta)<1;
+ // Use the same calculated velocity as the readout: visible tail = |v| × 140 px, starting at the ball edge.
+ const trail=$('motionTrail'),velocity=atTime(data,current)?.v;
+ const speed=Number.isFinite(velocity)?Math.abs(velocity):0;
+ trail.hidden=speed<.005;
  if(!trail.hidden){
-  const length=Math.abs(delta)+ball.offsetHeight*.45;
-  trail.style.height=length+'px';trail.style.top=(delta>0?top:top-length)+'px';
-  trail.style.transform='translateX(-50%)'+(delta<0?' scaleY(-1)':'');
+  const length=speed*140,radius=ball.offsetHeight/2-2;
+  trail.style.height=length+'px';trail.style.top=(velocity>0?top+radius:top-radius-length)+'px';
+  trail.style.transform='translateX(-50%)'+(velocity<0?' scaleY(-1)':'');
  }
 for(const tick of track.querySelectorAll('[data-height]'))tick.style.top=(26+(1-(Number(tick.dataset.height)-.5)/1)*(size-52))+'px';}
 function numbers(point){$('position').textContent=format(phase==='recording'?target:point?.p??target);$('velocity').textContent=format(point?.v??null,true);$('acceleration').textContent=format(point?.a??null,true);}
