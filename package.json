@@ -1,0 +1,1 @@
+{"name":"p008-kinematics","private":true,"type":"module","scripts":{"test":"node tests/analysis.mjs"}}
